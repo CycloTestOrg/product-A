@@ -1,0 +1,36 @@
+name: Product Teams (Terraform)
+
+on:
+  pull_request:
+    paths:
+      - teams.yaml
+      - README.md
+      - .github/workflows/teams.yml
+  push:
+    branches:
+      - main
+    paths:
+      - teams.yaml
+      - README.md
+      - .github/workflows/teams.yml
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action to run"
+        type: choice
+        options:
+          - plan
+          - apply
+        default: plan
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  teams:
+    uses: CycloTestOrg/management/.github/workflows/product-teams.yml@feat/product-teams-terraform
+    with:
+      management_ref: feat/product-teams-terraform
+      action: ${{ github.event_name == 'workflow_dispatch' && inputs.action || '' }}
+    secrets: inherit
